@@ -1,0 +1,19 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: enforce-pod-security
+spec:
+  background: true
+  rules:
+    - name: check-pod-security
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      validate:
+        failureAction: Enforce
+        message: "Pod rejected: Baseline security requirements not met."
+        podSecurity:
+          level: baseline
+          version: latest
