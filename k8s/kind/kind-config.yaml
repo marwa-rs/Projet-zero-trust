@@ -1,0 +1,10 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: pfs-local
+networking:
+  disableDefaultCNI: true        # pas de kindnet : Calico s'en chargera
+  podSubnet: 192.168.0.0/16      # plage d'adresses des pods (celle de Calico par défaut)
+nodes:
+  - role: control-plane          # le « cerveau » du cluster
+  - role: worker                 # nœud 1, où tournent les pods
+  - role: worker                 # nœud 2
