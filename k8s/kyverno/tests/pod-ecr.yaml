@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-ecr-test
+spec:
+  containers:
+    - name: application
+      image: 119033255812.dkr.ecr.eu-north-1.amazonaws.com/pfs-test-p2:test
