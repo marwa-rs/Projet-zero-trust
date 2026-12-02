@@ -4,6 +4,7 @@ locals {
 }
 
 resource "aws_ecr_repository" "depot" {
+  #checkov:skip=CKV_AWS_136:Chiffrement AES256 gere par AWS suffisant pour un projet etudiant, une cle KMS dediee coute 1 dollar par mois
   for_each             = toset(local.depots_ecr)
   name                 = "${var.prefix}${each.key}"
   image_tag_mutability = "IMMUTABLE"

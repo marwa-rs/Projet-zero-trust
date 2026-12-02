@@ -1,10 +1,12 @@
 # Utilisateur IAM de Marwa pour creer le fournisseur OIDC et les roles du pipeline
 resource "aws_iam_user" "marwa" {
+  #checkov:skip=CKV_AWS_273:Pas d'IAM Identity Center sur ce compte etudiant, utilisateur temporaire supprime en fin de projet
   name = "${var.prefix}marwa"
 }
 
 # Politique sur l'utilisateur : les groupes IAM sont bloques par une regle du compte
 resource "aws_iam_user_policy" "marwa_oidc" {
+  #checkov:skip=CKV_AWS_40:La creation de groupes IAM est refusee par une SCP du compte, politique attachee directement a l'utilisateur
   name   = "${var.prefix}oidc-et-etat-platform"
   user   = aws_iam_user.marwa.name
   policy = file("${path.module}/policies/pipeline-oidc.json")
@@ -12,6 +14,7 @@ resource "aws_iam_user_policy" "marwa_oidc" {
 
 # Utilisateur d'Imane pour le reseau et le cluster EKS
 resource "aws_iam_user" "imane" {
+  #checkov:skip=CKV_AWS_273:Pas d'IAM Identity Center sur ce compte etudiant, utilisateur temporaire supprime en fin de projet
   name = "${var.prefix}imane"
 }
 
@@ -22,6 +25,7 @@ resource "aws_iam_policy" "imane_eks" {
 
 # Politique rattachee a l'utilisateur : les groupes IAM sont bloques par une regle du compte
 resource "aws_iam_user_policy_attachment" "imane_eks" {
+  #checkov:skip=CKV_AWS_40:La creation de groupes IAM est refusee par une SCP du compte, politique attachee directement a l'utilisateur
   user       = aws_iam_user.imane.name
   policy_arn = aws_iam_policy.imane_eks.arn
 }
