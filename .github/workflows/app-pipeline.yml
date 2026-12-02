@@ -102,10 +102,15 @@ jobs:
 
       - name: Verify SBOM attestation
         if: ${{ vars.ENABLE_AWS_ECR == 'true' }}
+        timeout-minutes: 5
         run: |
+          set -euo pipefail
+
           cosign verify-attestation \
             --type spdxjson \
             --certificate-identity "https://github.com/marwa-rs/Projet-zero-trust/.github/workflows/app-pipeline.yml@refs/heads/ibtihal" \
             --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
-            "$IMAGE_URI"
+            "$IMAGE_URI" > /dev/null
+
+          echo "SUCCESS: SBOM attestation verified"
 # Test integration AWS ECR et Cosign
