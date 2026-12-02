@@ -2,6 +2,7 @@ locals {
   ecr_push_account = "119033255812"
   ecr_push_region  = "eu-north-1"
   github_repo      = "marwa-rs/Projet-zero-trust"
+  github_oidc_sub = "marwa-rs@246994117/Projet-zero-trust@1461656626"
   oidc_provider    = "arn:aws:iam::119033255812:oidc-provider/token.actions.githubusercontent.com"
 }
 
@@ -20,8 +21,8 @@ resource "aws_iam_role" "github_ecr_push" {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
           # TEMPORAIRE : branche ibtihal pour ses tests, à retirer avant la PR finale vers main
           "token.actions.githubusercontent.com:sub" = [
-            "repo:${local.github_repo}:ref:refs/heads/main",
-            "repo:${local.github_repo}:ref:refs/heads/ibtihal"
+            "repo:${local.github_oidc_sub}:ref:refs/heads/main",
+            "repo:${local.github_oidc_sub}:ref:refs/heads/ibtihal"
           ]
         }
       }
