@@ -108,4 +108,4 @@ jobs:
             --certificate-identity "https://github.com/marwa-rs/Projet-zero-trust/.github/workflows/app-pipeline.yml@refs/heads/ibtihal" \
             --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
             "$IMAGE_URI"
-# Test integration AWS ECR et Consign
+# Test integration AWS ECR et Cosign
