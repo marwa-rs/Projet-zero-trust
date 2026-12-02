@@ -53,3 +53,67 @@ resource "aws_iam_role_policy" "plan_verrou" {
   role   = aws_iam_role.plan.id
   policy = data.aws_iam_policy_document.plan_verrou.json
 }
+# Rôle de la branche main : création de l'infrastructure, utilisé par terraform apply
+data "aws_iam_policy_document" "confiance_apply" {
+  statement {
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+
+    principals {
+      type        = "Federated"
+      identifiers = [aws_iam_openid_connect_provider.github.arn]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:aud"
+      values   = ["sts.amazonaws.com"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:sub"
+      values   = ["repo:${var.github_repo}:ref:refs/heads/main"]
+    }
+  }
+}
+
+resource "aws_iam_role" "apply" {
+  name                 = "pfs-github-terraform-apply"
+  description          = "Pipeline infrastructure : terraform apply après fusion sur main"
+  assume_role_policy   = data.aws_iam_policy_document.confiance_apply.json
+  max_session_duration = 3600
+}
+
+# Tous les services sauf IAM, Organizations et la gestion du compte
+resource "aws_iam_role_policy_attachment" "apply_services" {
+  role       = aws_iam_role.apply.name
+  policy_arn = "arn:aws:iam::aws:policy/PowerUserAccess"
+}
+
+# IAM limité aux ressources du projet, dont le nom commence par pfs-
+data "aws_iam_policy_document" "apply_iam" {
+  #checkov:skip=CKV_AWS_356:Lecture IAM seule sur toutes les ressources, certaines actions List ne se limitent pas par ressource
+  statement {
+    sid       = "LectureIAM"
+    actions   = ["iam:Get*", "iam:List*"]
+    resources = ["*"]
+  }
+
+  statement {
+    sid     = "GestionIAMProjet"
+    actions = ["iam:*"]
+    resources = [
+      "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/pfs-*",
+      "arn:aws:iam::${data.aws_caller_identity.current.account_id}:user/pfs-*",
+      "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/pfs-*",
+      "arn:aws:iam::${data.aws_caller_identity.current.account_id}:instance-profile/pfs-*",
+      "arn:aws:iam::${data.aws_caller_identity.current.account_id}:oidc-provider/*",
+    ]
+  }
+}
+
+resource "aws_iam_role_policy" "apply_iam" {
+  name   = "iam-ressources-projet"
+  role   = aws_iam_role.apply.id
+  policy = data.aws_iam_policy_document.apply_iam.json
+}
