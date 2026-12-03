@@ -20,10 +20,7 @@ resource "aws_iam_role" "github_ecr_push" {
         StringEquals = {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
           # TEMPORAIRE : branche ibtihal pour ses tests, à retirer avant la PR finale vers main
-          "token.actions.githubusercontent.com:sub" = [
-            "repo:${local.github_oidc_sub}:ref:refs/heads/main",
-            "repo:${local.github_oidc_sub}:ref:refs/heads/ibtihal"
-          ]
+          "token.actions.githubusercontent.com:sub" = "repo:${local.github_oidc_sub}:ref:refs/heads/main"
         }
       }
     }]
