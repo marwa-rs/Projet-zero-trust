@@ -16,6 +16,7 @@ spec:
       verifyImages:
         - imageReferences:
             - "119033255812.dkr.ecr.eu-north-1.amazonaws.com/pfs-test-p2:*"
+            - "119033255812.dkr.ecr.eu-north-1.amazonaws.com/pfs-test-p2@sha256:*"
 
           required: true
           verifyDigest: true
