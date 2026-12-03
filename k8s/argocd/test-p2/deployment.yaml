@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pfs-test-p2
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pfs-test-p2
+  template:
+    metadata:
+      labels:
+        app: pfs-test-p2
+    spec:
+      containers:
+        - name: application
+          image: 119033255812.dkr.ecr.eu-north-1.amazonaws.com/pfs-test-p2@sha256:a2c0323ca2f3b890a2cbcb41225440da974d716fd0e7e90675bc8591cdf0d20b
+          ports:
+            - containerPort: 5000
