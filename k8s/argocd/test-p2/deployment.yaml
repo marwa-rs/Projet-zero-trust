@@ -12,6 +12,8 @@ spec:
       labels:
         app: pfs-test-p2
     spec:
+      imagePullSecrets:
+        - name: ecr-pull
       containers:
         - name: application
           image: 119033255812.dkr.ecr.eu-north-1.amazonaws.com/pfs-test-p2@sha256:a2c0323ca2f3b890a2cbcb41225440da974d716fd0e7e90675bc8591cdf0d20b
