@@ -107,7 +107,18 @@ data "aws_iam_policy_document" "apply_iam" {
       "arn:aws:iam::${data.aws_caller_identity.current.account_id}:user/pfs-*",
       "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/pfs-*",
       "arn:aws:iam::${data.aws_caller_identity.current.account_id}:instance-profile/pfs-*",
-      "arn:aws:iam::${data.aws_caller_identity.current.account_id}:oidc-provider/*",
+      "arn:aws:iam::${data.aws_caller_identity.current.account_id}:oidc-provider/oidc.eks.${var.region}.amazonaws.com/*",
+    ]
+  }
+
+  # Le pipeline ne peut pas modifier ses propres rôles ni le fournisseur GitHub
+  statement {
+    sid         = "ProtectionAccesPipeline"
+    effect      = "Deny"
+    not_actions = ["iam:Get*", "iam:List*"]
+    resources = [
+      "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/pfs-github-terraform-*",
+      aws_iam_openid_connect_provider.github.arn,
     ]
   }
 }
