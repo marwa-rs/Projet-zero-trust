@@ -1,6 +1,11 @@
 data "aws_caller_identity" "current" {}
 
 resource "aws_s3_bucket" "tfstate" {
+  #checkov:skip=CKV_AWS_18:Journalisation des accès, demande un second bucket
+  #checkov:skip=CKV_AWS_144:Réplication inter-régions, coût doublé et région unique imposée
+  #checkov:skip=CKV_AWS_145:Chiffrement KMS payant, AES256 déjà activé
+  #checkov:skip=CKV2_AWS_61:Cycle de vie, tout l'historique de l'état est conservé
+  #checkov:skip=CKV2_AWS_62:Notifications, aucun usage pour un bucket d'état
   bucket = "${var.prefix}terraform-state-${data.aws_caller_identity.current.account_id}"
 
   # Protection : empêche de supprimer ce bucket par erreur
@@ -37,3 +42,4 @@ resource "aws_s3_bucket_public_access_block" "tfstate" {
   ignore_public_acls      = true
   restrict_public_buckets = true
 }
+
