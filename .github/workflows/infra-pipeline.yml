@@ -46,3 +46,50 @@ jobs:
 
       - name: Analyse de sécurité
         run: checkov -d infra --config-file .checkov.yaml
+
+  plan:
+    name: Plan Terraform (${{ matrix.dossier }})
+    needs: verifications
+    # Les Pull Requests venant d'un fork n'ont pas de jeton OIDC
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        dossier:
+          - infra/iam-services
+          - infra/platform/oidc
+
+    env:
+      TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
+
+    steps:
+      - name: Récupération du code
+        uses: actions/checkout@v5
+
+      - name: Installation de Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Connexion à AWS par OIDC
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::119033255812:role/pfs-github-terraform-plan
+          role-session-name: plan-pr-${{ github.event.pull_request.number }}
+          aws-region: eu-north-1
+
+      - name: Identité utilisée
+        run: aws sts get-caller-identity
+
+      - name: Initialisation
+        run: terraform -chdir="${{ matrix.dossier }}" init -input=false
+
+      - name: Plan
+        run: terraform -chdir="${{ matrix.dossier }}" plan -input=false -lock-timeout=120s -no-color
