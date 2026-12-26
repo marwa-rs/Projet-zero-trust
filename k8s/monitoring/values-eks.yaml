@@ -1,0 +1,49 @@
+# Valeurs kube-prometheus-stack pour EKS (2 noeuds t3.medium)
+prometheus:
+  prometheusSpec:
+    retention: 2d
+    resources:
+      requests:
+        cpu: 200m
+        memory: 600Mi
+      limits:
+        memory: 1200Mi
+    # Lit aussi les métriques et les règles de Falco et Kyverno
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 128Mi
+
+# Pas d'accès public : Grafana s'ouvre avec kubectl port-forward
+grafana:
+  service:
+    type: ClusterIP
+  admin:
+    existingSecret: pfs-grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
+
+# Gérés par AWS, pas accessibles depuis le cluster
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+# Métriques de kube-proxy limitées au noeud par défaut sur EKS
+kubeProxy:
+  enabled: false
