@@ -7,6 +7,7 @@ locals {
 
 # Qui peut prendre le rôle : le workflow GitHub du dépôt, branche main uniquement
 resource "aws_iam_role" "github_ecr_push" {
+  #checkov:skip=CKV_AWS_393:Format du sub avec identifiants numeriques non reconnu par Checkov, depot et branche main bien imposes
   name = "pfs-github-ecr-push"
 
   assume_role_policy = jsonencode({

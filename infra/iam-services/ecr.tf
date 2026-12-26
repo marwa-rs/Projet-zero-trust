@@ -25,11 +25,11 @@ resource "aws_ecr_lifecycle_policy" "nettoyage" {
   policy = jsonencode({
     rules = [{
       rulePriority = 1
-      description  = "Garder les 10 dernieres images"
+      description  = "Garder les 30 dernieres images"
       selection = {
         tagStatus   = "any"
         countType   = "imageCountMoreThan"
-        countNumber = 10
+        countNumber = 30
       }
       action = { type = "expire" }
     }]
