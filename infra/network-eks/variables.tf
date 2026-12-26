@@ -9,3 +9,15 @@ variable "prefix" {
   type        = string
   default     = "pfs"
 }
+
+variable "kubernetes_version" {
+  description = "Version de Kubernetes du cluster EKS"
+  type        = string
+  default     = "1.37"
+}
+
+variable "node_instance_type" {
+  description = "Type d'instance EC2 des nœuds"
+  type        = string
+  default     = "t3.medium"
+}
