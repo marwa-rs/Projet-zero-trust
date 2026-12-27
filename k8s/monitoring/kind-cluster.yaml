@@ -1,0 +1,28 @@
+# Cluster kind local, à ne pas utiliser en production
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: pfs
+nodes:
+  - role: control-plane
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+kubeadmConfigPatches:
+  - |
+    apiVersion: kubeadm.k8s.io/v1beta4
+    kind: ClusterConfiguration
+    # Disque lent : etcd n'attend pas la confirmation de chaque écriture
+    etcd:
+      local:
+        extraArgs:
+          - name: unsafe-no-fsync
+            value: "true"
+    # Un seul noeud : pas d'élection nécessaire
+    controllerManager:
+      extraArgs:
+        - name: enable-hostpath-provisioner
+          value: "true"
+        - name: leader-elect
+          value: "false"
+    scheduler:
+      extraArgs:
+        - name: leader-elect
+          value: "false"
