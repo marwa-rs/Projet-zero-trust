@@ -1,0 +1,33 @@
+# Valeurs kube-prometheus-stack pour le cluster kind local (VM 4 Go)
+prometheus:
+  prometheusSpec:
+    retention: 1d
+    resources:
+      requests:
+        cpu: 100m
+        memory: 400Mi
+      limits:
+        memory: 800Mi
+
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+
+grafana:
+  admin:
+    existingSecret: pfs-grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+
+# Composants que kind n'expose pas : évite des cibles "en panne"
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
