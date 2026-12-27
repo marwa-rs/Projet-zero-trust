@@ -1,12 +1,10 @@
-data "aws_availability_zones" "available" {
-  state = "available"
-}
-
 locals {
-  azs = slice(data.aws_availability_zones.available.names, 0, 2)
+  # Zones fixées pour que le réseau ne change pas si AWS en ajoute
+  azs = ["eu-north-1a", "eu-north-1b"]
 }
 
 module "vpc" {
+  #checkov:skip=CKV_TF_1:Module du registre officiel Terraform avec une version figée
   source  = "terraform-aws-modules/vpc/aws"
   version = "6.9.0"
 

@@ -12,6 +12,7 @@ locals {
   }
 }
 module "eks" {
+  #checkov:skip=CKV_TF_1:Module du registre officiel Terraform avec une version figée
   source  = "terraform-aws-modules/eks/aws"
   version = "21.30.2"
 
