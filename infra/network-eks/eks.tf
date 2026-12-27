@@ -1,3 +1,16 @@
+data "aws_caller_identity" "current" {}
+
+locals {
+  compte = data.aws_caller_identity.current.account_id
+
+  # Identités autorisées à administrer le cluster
+  admins_cluster = {
+    imane    = "arn:aws:iam::${local.compte}:user/pfs-imane"
+    pipeline = "arn:aws:iam::${local.compte}:role/pfs-github-terraform-apply"
+    maroua   = "arn:aws:iam::${local.compte}:user/maroua"
+    marwa    = "arn:aws:iam::${local.compte}:user/pfs-marwa"
+  }
+}
 module "eks" {
   source  = "terraform-aws-modules/eks/aws"
   version = "21.30.2"
@@ -9,8 +22,20 @@ module "eks" {
   subnet_ids = module.vpc.private_subnets
 
   endpoint_public_access                   = true
-  enable_cluster_creator_admin_permissions = true
+  enable_cluster_creator_admin_permissions = false
 
+
+  access_entries = {
+    for nom, arn in local.admins_cluster : nom => {
+      principal_arn = arn
+      policy_associations = {
+        admin = {
+          policy_arn   = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
+          access_scope = { type = "cluster" }
+        }
+      }
+    }
+  }
   iam_role_name            = "${var.prefix}-eks-cluster"
   iam_role_use_name_prefix = false
 
