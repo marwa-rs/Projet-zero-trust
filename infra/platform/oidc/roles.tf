@@ -23,7 +23,11 @@ data "aws_iam_policy_document" "confiance_plan" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:pull_request"]
+      # Pull Requests, et branche main pour la détection de dérive
+      values = [
+        "repo:${var.github_repo}:pull_request",
+        "repo:${var.github_repo}:ref:refs/heads/main",
+      ]
     }
   }
 }
@@ -109,6 +113,18 @@ data "aws_iam_policy_document" "apply_iam" {
       "arn:aws:iam::${data.aws_caller_identity.current.account_id}:instance-profile/pfs-*",
       "arn:aws:iam::${data.aws_caller_identity.current.account_id}:oidc-provider/oidc.eks.${var.region}.amazonaws.com/*",
     ]
+  }
+  # Le pipeline ne peut pas créer de clés permanentes ni de mot de passe console
+  statement {
+    sid    = "PasDeClesPermanentes"
+    effect = "Deny"
+    actions = [
+      "iam:CreateAccessKey",
+      "iam:UpdateAccessKey",
+      "iam:CreateLoginProfile",
+      "iam:UpdateLoginProfile",
+    ]
+    resources = ["arn:aws:iam::${data.aws_caller_identity.current.account_id}:user/*"]
   }
 
   # Le pipeline ne peut pas modifier ses propres rôles ni le fournisseur GitHub
