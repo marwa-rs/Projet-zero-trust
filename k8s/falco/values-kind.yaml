@@ -1,0 +1,13 @@
+# Réglages Falco pour le cluster kind local
+driver:
+  kind: modern_ebpf
+
+# Alertes affichées tout de suite dans les logs
+tty: true
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 512Mi
