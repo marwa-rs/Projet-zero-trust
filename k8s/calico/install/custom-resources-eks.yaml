@@ -1,0 +1,15 @@
+# Calico sur EKS : le réseau reste celui d'AWS, Calico applique seulement les NetworkPolicies
+apiVersion: operator.tigera.io/v1
+kind: Installation
+metadata:
+  name: default
+spec:
+  kubernetesProvider: EKS
+  cni:
+    type: AmazonVPC
+---
+apiVersion: operator.tigera.io/v1
+kind: APIServer
+metadata:
+  name: default
+spec: {}
