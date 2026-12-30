@@ -49,7 +49,17 @@ module "eks" {
   create_cloudwatch_log_group = false
 
   enable_irsa = false
-
+  # Le plan de contrôle doit joindre l'API de Calico sur les nœuds
+  node_security_group_additional_rules = {
+    calico_apiserver = {
+      description                   = "Plan de controle vers API Calico"
+      protocol                      = "tcp"
+      from_port                     = 5443
+      to_port                       = 5443
+      type                          = "ingress"
+      source_cluster_security_group = true
+    }
+  }
   addons = {
     vpc-cni = {
       before_compute = true
