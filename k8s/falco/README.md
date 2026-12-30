@@ -32,3 +32,15 @@ Nettoyage : kubectl delete pod test-falco
 ## Remarque sur kind
 
 Les nœuds kind partagent le noyau de la machine hôte : chaque pod Falco voit tous les conteneurs, donc une alerte apparaît une fois par nœud. Seul le Falco du nœud du pod remplit les champs Kubernetes. Sur EKS, chaque nœud a son propre noyau.
+
+## Règles du projet (pfs-rules.yaml)
+
+Règle « Outil réseau lancé dans un conteneur » : alerte Warning quand nc, nmap, socat ou tcpdump est lancé dans un conteneur (reconnaissance réseau, MITRE ATT&CK Discovery).
+Exception sur la règle « Contact K8S API Server From Container » : les namespaces tigera-operator et calico-system parlent normalement à l'API Kubernetes.
+
+Chargement :
+helm upgrade falco falcosecurity/falco --namespace security --version 9.2.2 -f values-kind.yaml --set-file 'customRules.pfs-rules\.yaml=pfs-rules.yaml'
+
+Test :
+kubectl exec test-falco -- nc -h
+kubectl logs -n security -l app.kubernetes.io/name=falco -c falco --since=5m | grep -i outil
