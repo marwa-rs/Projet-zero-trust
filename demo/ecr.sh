@@ -32,15 +32,18 @@ lire() {
 }
 
 # Simulation par IAM, aucune image n'est modifiée
+# La région est précisée, sinon la règle du compte refuse tout
 simuler() {
   local decision obtenu
   decision=$(aws iam simulate-principal-policy --profile "$admin" \
     --policy-source-arn "arn:aws:iam::${compte}:role/$2" \
     --action-names "$3" --resource-arns "$4" \
-    --query "EvaluationResults[0].EvalDecision" --output text 2>/dev/null)
+    --context-entries "ContextKeyName=aws:RequestedRegion,ContextKeyValues=${region},ContextKeyType=string" \
+    --query "EvaluationResults[0].[EvalDecision,OrganizationsDecisionDetail.AllowedByOrganizations]" --output text 2>/dev/null)
   case "$decision" in
-    allowed) obtenu="autorise" ;;
-    *Deny) obtenu="refuse" ;;
+    allowed*True) obtenu="autorise" ;;
+    *Deny*True) obtenu="refuse" ;;
+    *False) obtenu="bloque" ;;
     *) obtenu="erreur" ;;
   esac
   afficher "$1" "$obtenu" "$5"
