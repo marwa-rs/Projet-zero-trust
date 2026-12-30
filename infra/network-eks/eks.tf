@@ -59,6 +59,14 @@ module "eks" {
       type                          = "ingress"
       source_cluster_security_group = true
     }
+    pods_http_entre_noeuds = {
+      description = "Pods vers pods sur le port 80 entre noeuds"
+      protocol    = "tcp"
+      from_port   = 80
+      to_port     = 80
+      type        = "ingress"
+      self        = true
+    }
   }
   addons = {
     vpc-cni = {
