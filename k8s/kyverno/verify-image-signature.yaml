@@ -5,7 +5,9 @@ metadata:
 spec:
   validationActions:
     - Deny
-
+  credentials:
+    secrets:
+      - ecr-pull
 
   matchConstraints:
     namespaceSelector:
