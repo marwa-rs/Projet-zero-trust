@@ -1,0 +1,66 @@
+name: Détection de dérive
+
+on:
+  schedule:
+    # Tous les jours à 6 h 17 UTC
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  TF_VERSION: "1.17.2"
+
+jobs:
+  derive:
+    name: Dérive (${{ matrix.dossier }})
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        dossier:
+          - infra/iam-services
+          - infra/platform/oidc
+
+    env:
+      TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
+      DOSSIER: ${{ matrix.dossier }}
+
+    steps:
+      - name: Récupération du code
+        uses: actions/checkout@v5
+
+      - name: Installation de Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Connexion à AWS par OIDC
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::119033255812:role/pfs-github-terraform-plan
+          role-session-name: derive-run-${{ github.run_number }}
+          aws-region: eu-north-1
+
+      - name: Initialisation
+        run: terraform -chdir="$DOSSIER" init -input=false
+
+      - name: Comparaison entre AWS et le code
+        run: |
+          set +e
+          terraform -chdir="$DOSSIER" plan -input=false -lock-timeout=120s -no-color -detailed-exitcode
+          code=$?
+          if [ "$code" -eq 2 ]; then
+            echo "::error::Dérive détectée dans $DOSSIER : AWS ne correspond plus au code"
+            echo "Dérive détectée dans $DOSSIER" >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$code" -eq 0 ]; then
+            echo "Aucune dérive dans $DOSSIER" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$code"
