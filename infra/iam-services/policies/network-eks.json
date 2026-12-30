@@ -79,7 +79,10 @@
       "Sid": "LectureRolesLiesAuxServices",
       "Effect": "Allow",
       "Action": "iam:GetRole",
-      "Resource": "arn:aws:iam::119033255812:role/aws-service-role/*"
+      "Resource": [
+        "arn:aws:iam::119033255812:role/aws-service-role/*",
+        "arn:aws:iam::119033255812:role/AWSServiceRoleForAmazonEKSNodegroup"
+      ]
     },
     {
       "Sid": "RolesLiesAuxServices",
