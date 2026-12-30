@@ -1,0 +1,22 @@
+# Alertes de sécurité lues par Prometheus
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: pfs-alertes-securite
+  namespace: monitoring
+  labels:
+    release: pfs-monitoring
+spec:
+  groups:
+    - name: pfs-securite
+      rules:
+        # RBAC répond no-opinion quand aucun droit ne correspond, la demande est alors refusée
+        - alert: RefusAccesKubernetes
+          expr: sum(increase(authorization_attempts_total{result=~"denied|no-opinion"}[5m])) > 15
+          for: 1m
+          labels:
+            severity: warning
+            projet: pfs
+          annotations:
+            summary: Nombre anormal d'accès refusés
+            description: "Environ {{ $value | printf \"%.0f\" }} demandes refusées par Kubernetes en 5 minutes."
