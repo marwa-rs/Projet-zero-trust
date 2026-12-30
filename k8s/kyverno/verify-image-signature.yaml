@@ -6,7 +6,16 @@ spec:
   validationActions:
     - Deny
 
+
   matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values:
+            - app
+            - pfs-test-p2
+
     resourceRules:
       - apiGroups: [""]
         apiVersions: ["v1"]
