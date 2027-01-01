@@ -32,6 +32,7 @@ resource "helm_release" "kyverno" {
   version          = "3.10.0"
   namespace        = "kyverno"
   create_namespace = true
+  values           = [file("${path.module}/valeurs/kyverno.yaml")]
 
   depends_on = [helm_release.supervision, helm_release.falco]
 }
