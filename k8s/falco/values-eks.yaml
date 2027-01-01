@@ -1,0 +1,18 @@
+# Réglages Falco pour EKS
+driver:
+  kind: modern_ebpf
+
+tty: true
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 512Mi
+
+# Métriques lues par le Prometheus de la supervision
+metrics:
+  enabled: true
+serviceMonitor:
+  create: true
