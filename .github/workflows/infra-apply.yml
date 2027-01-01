@@ -1,0 +1,80 @@
+name: Déploiement infrastructure
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "infra/iam-services/**"
+      - ".github/workflows/infra-apply.yml"
+
+permissions:
+  contents: read
+
+# Un seul déploiement à la fois, sans annuler celui en cours
+concurrency:
+  group: infra-apply
+  cancel-in-progress: false
+
+env:
+  TF_VERSION: "1.17.2"
+
+jobs:
+  apply:
+    name: Apply Terraform (${{ matrix.dossier }})
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    strategy:
+      max-parallel: 1
+      matrix:
+        dossier:
+          - infra/iam-services
+
+    env:
+      TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
+
+    steps:
+      - name: Récupération du code
+        uses: actions/checkout@v5
+
+      - name: Installation de Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Connexion à AWS par OIDC
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::119033255812:role/pfs-github-terraform-apply
+          role-session-name: apply-run-${{ github.run_number }}
+          aws-region: eu-north-1
+
+      - name: Identité utilisée
+        run: aws sts get-caller-identity
+
+      - name: Initialisation
+        run: terraform -chdir="${{ matrix.dossier }}" init -input=false
+
+      - name: Plan
+        run: terraform -chdir="${{ matrix.dossier }}" plan -input=false -lock-timeout=120s -no-color -out=tfplan
+
+      # Un apply ne supprime jamais rien sans une nouvelle validation de l'équipe
+      - name: Refus des suppressions
+        # Avec bash et pipefail, une erreur de terraform show arrête le job
+        shell: bash
+        env:
+          DOSSIER: ${{ matrix.dossier }}
+        run: |
+          suppressions=$(terraform -chdir="$DOSSIER" show -json tfplan | jq '[.resource_changes[]? | select(.change.actions | index("delete"))] | length')
+          echo "Ressources à supprimer : $suppressions"
+          if [ "$suppressions" -gt 0 ]; then
+            echo "::error::Le plan supprime $suppressions ressource(s) dans $DOSSIER : apply bloqué, à valider par l'équipe"
+            exit 1
+          fi
+
+      - name: Apply
+        run: terraform -chdir="${{ matrix.dossier }}" apply -input=false -lock-timeout=120s -no-color tfplan

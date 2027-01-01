@@ -2,6 +2,10 @@
 prometheus:
   prometheusSpec:
     retention: 1d
+    # Lit aussi les métriques et les règles de Falco et Kyverno
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
     resources:
       requests:
         cpu: 100m

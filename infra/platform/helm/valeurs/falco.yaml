@@ -1,0 +1,35 @@
+customRules:
+  pfs-rules.yaml: |
+    # Règles Falco du projet PFS
+
+    - list: pfs_outils_reseau
+      items: [nc, ncat, netcat, nmap, socat, tcpdump]
+
+    - rule: Outil réseau lancé dans un conteneur
+      desc: Un outil de reconnaissance réseau est lancé dans un conteneur
+      condition: spawned_process and container and proc.name in (pfs_outils_reseau)
+      output: >
+        Outil réseau lancé dans un conteneur
+        (outil=%proc.name commande=%proc.cmdline utilisateur=%user.name
+        pod=%k8s.pod.name ns=%k8s.ns.name image=%container.image.repository)
+      priority: WARNING
+      tags: [pfs, reseau, mitre_discovery]
+
+    # Les composants de Calico parlent normalement à l'API Kubernetes
+    - rule: Contact K8S API Server From Container
+      condition: and not k8s.ns.name in (tigera-operator, calico-system)
+      override:
+        condition: append
+driver:
+  kind: modern_ebpf
+metrics:
+  enabled: true
+resources:
+  limits:
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 256Mi
+serviceMonitor:
+  create: true
+tty: true
