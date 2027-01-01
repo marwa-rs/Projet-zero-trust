@@ -64,6 +64,8 @@ jobs:
 
       # Un apply ne supprime jamais rien sans une nouvelle validation de l'équipe
       - name: Refus des suppressions
+        # Avec bash et pipefail, une erreur de terraform show arrête le job
+        shell: bash
         env:
           DOSSIER: ${{ matrix.dossier }}
         run: |
