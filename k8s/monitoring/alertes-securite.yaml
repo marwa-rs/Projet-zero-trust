@@ -20,3 +20,32 @@ spec:
           annotations:
             summary: Nombre anormal d'accès refusés
             description: "Environ {{ $value | printf \"%.0f\" }} demandes refusées par Kubernetes en 5 minutes."
+
+        # Le compteur n'existe pas avant le premier cas, d'où les deux conditions
+        - alert: PodRefuseParKyverno
+          expr: |
+            sum by (policy_name, resource_namespace) (
+              (kyverno_validating_policy_results_total{result="fail"} - kyverno_validating_policy_results_total{result="fail"} offset 5m) > 0
+              or (kyverno_validating_policy_results_total{result="fail"} unless kyverno_validating_policy_results_total{result="fail"} offset 5m)
+              or (kyverno_image_validating_policy_results_total{result="fail"} - kyverno_image_validating_policy_results_total{result="fail"} offset 5m) > 0
+              or (kyverno_image_validating_policy_results_total{result="fail"} unless kyverno_image_validating_policy_results_total{result="fail"} offset 5m)
+            )
+          labels:
+            severity: warning
+            projet: pfs
+          annotations:
+            summary: Pod refusé par Kyverno
+            description: "Règle {{ $labels.policy_name }}, namespace {{ $labels.resource_namespace }}."
+
+        - alert: DetectionFalco
+          expr: |
+            sum by (rule_name) (
+              (falcosecurity_falco_rules_matches_total - falcosecurity_falco_rules_matches_total offset 5m) > 0
+              or (falcosecurity_falco_rules_matches_total unless falcosecurity_falco_rules_matches_total offset 5m)
+            )
+          labels:
+            severity: warning
+            projet: pfs
+          annotations:
+            summary: Comportement suspect détecté par Falco
+            description: "Règle {{ $labels.rule_name }}."
