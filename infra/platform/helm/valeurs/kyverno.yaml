@@ -1,0 +1,4 @@
+# Métriques des refus de Kyverno, lues par Prometheus
+admissionController:
+  serviceMonitor:
+    enabled: true
