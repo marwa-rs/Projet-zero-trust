@@ -11,14 +11,22 @@ resource "helm_release" "supervision" {
   values     = [file("${path.module}/../../../k8s/monitoring/values-eks.yaml")]
 }
 
-# Valeurs copiées tant que k8s/falco n'est pas dans main
 resource "helm_release" "falco" {
   name       = "falco"
   repository = "https://falcosecurity.github.io/charts"
   chart      = "falco"
   version    = "9.2.2"
   namespace  = "security"
-  values     = [file("${path.module}/valeurs/falco.yaml")]
+
+  # Réglages et règles PFS d'Imane, lus depuis k8s/falco
+  values = [
+    file("${path.module}/../../../k8s/falco/values-eks.yaml"),
+    yamlencode({
+      customRules = {
+        "pfs-rules.yaml" = file("${path.module}/../../../k8s/falco/pfs-rules.yaml")
+      }
+    }),
+  ]
 
   # Le ServiceMonitor de Falco a besoin du type installé par la supervision
   depends_on = [helm_release.supervision]
